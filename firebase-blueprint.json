@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A booking or inquiry request from a potential client or family member.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the person requesting help or visit." },
+        "phone": { "type": "string", "description": "Primary contact number." },
+        "preferredTime": { "type": "string", "description": "Preferred time for visit (if applicable)." },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"], "description": "Current status of the booking." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when the booking was created." },
+        "type": { "type": "string", "enum": ["visit", "inquiry"], "description": "Type of request (direct inquiry or scheduled visit)." },
+        "message": { "type": "string", "description": "Optional message or case brief." }
+      },
+      "required": ["name", "phone", "status", "createdAt", "type"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "User with administrative privileges.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email address." }
+      },
+      "required": ["email"]
+    },
+    "Resident": {
+      "title": "Resident",
+      "description": "Information about a person currently admitted for rehab.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "admissionDate": { "type": "string", "format": "date" },
+        "progressStage": { "type": "string", "enum": ["detox", "healing", "restructuring", "reintegration"] },
+        "familyContact": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "discharged"] }
+      },
+      "required": ["name", "admissionDate", "progressStage", "status"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Daily record of center activities.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "activityType": { "type": "string", "enum": ["yoga", "meditation", "counseling", "medical_checkup"] },
+        "notes": { "type": "string" },
+        "conductedBy": { "type": "string" }
+      },
+      "required": ["date", "activityType", "notes"]
+    }
+  },
+  "firestore": {
+    "bookings": {
+      "schema": "Booking",
+      "description": "Collection of all bookings and inquiries."
+    },
+    "admins": {
+      "schema": "Admin",
+      "description": "Collection of administrators."
+    },
+    "residents": {
+      "schema": "Resident",
+      "description": "Confidential patient records."
+    },
+    "activities": {
+      "schema": "ActivityLog",
+      "description": "Records of daily therapeutic activities."
+    }
+  }
+}

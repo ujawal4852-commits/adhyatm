@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'ujawal4852@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if isValidId(bookingId) && 
+                    isValidBooking(incoming()) && 
+                    incoming().createdAt == request.time &&
+                    incoming().status == 'pending';
+      
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      
+      allow update: if isAdmin() && 
+                    isValidBooking(incoming()) && 
+                    (
+                      incoming().diff(existing()).affectedKeys().hasOnly(['status', 'message'])
+                    );
+      
+      allow delete: if isAdmin();
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['name', 'phone', 'status', 'createdAt', 'type']) &&
+             data.keys().size() <= 7 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 20 &&
+             data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+             data.type in ['visit', 'inquiry'] &&
+             (!('message' in data) || (data.message is string && data.message.size() <= 2000)) &&
+             (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 100));
+    }
+  }
+}
